@@ -4,7 +4,7 @@ FROM nixos/nix:latest AS builder
 # hadolint ignore=DL3059
 RUN <<EOF bash
   nix-channel --update
-  nix-env -iA nixpkgs.bash nixpkgs.gnutar nixpkgs.gzip nixpkgs.postgresql_18 nixpkgs.awscli2
+  nix-env -iA nixpkgs.bash nixpkgs.gnutar nixpkgs.gzip nixpkgs.postgresql_19 nixpkgs.awscli2
 EOF
 
 # can't use EOF format here
