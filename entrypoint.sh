@@ -71,8 +71,21 @@ else
 	aws s3 cp "${aws_args[@]}" "$filename" "$backup_prefix/$filename"
 fi
 
+upload_status=$?
+
 # notify
-notify_message="Successfully backup $SERVICE_NAME"
+if [ "$upload_status" -ne 0 ]; then
+	notify_message="Backup upload failed for $SERVICE_NAME"
+elif ! backup_size=$(aws s3api head-object "${aws_args[@]}" \
+	--bucket "$backup_bucket" --key "$current_date/$filename" \
+	--query ContentLength --output text); then
+	notify_message="Could not verify backup size for $SERVICE_NAME"
+elif [ "$backup_size" = "0" ]; then
+	notify_message="Backup file is empty for $SERVICE_NAME: $filename"
+else
+	notify_message="Successfully backup $SERVICE_NAME"
+fi
+
 if [ -v NTFY_TOPIC_URL ]; then
 	curl -d "$notify_message" "$NTFY_TOPIC_URL"
 elif [ -v DISCORD_WEBHOOK_URL ]; then
